@@ -5,7 +5,7 @@
 <title>聖嚴師父自在語早安圖</title>
 <meta name="claude:search" content="上傳一張照片，自動疊上每日不同的短句，產生可分享的早安圖。可調整 4:5 或正方形比例、構圖位置、文字高度與顏色。類似早安圖製作器、語錄圖產生器。照片只在手機或電腦本機處理。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&family=LXGW+WenKai+TC:wght@400&display=swap">
 <style>
 :root{--bg:#f7f3ee;--fg:#2b2622;--mut:#7a6f66;--card:#fff;--line:#e2d9cf;--ac:#b5705a;--acfg:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1a18;--fg:#efe7de;--mut:#a39a91;--card:#27231f;--line:#3a342e;--ac:#e0937a;--acfg:#1d1a18}}
@@ -33,10 +33,12 @@ select,textarea{width:100%;font:inherit;font-size:15px;color:var(--fg);backgroun
 <body>
 <main>
 <h1>聖嚴師父自在語早安圖</h1>
+<p class="mut" style="margin:0 0 6px;font-size:12px">版本：12/21 印章版</p>
 <p class="mut">上傳照片，自動疊上今天的自在語。每天會換不同的一則，照片只在你的裝置上處理。</p>
 
 <input id="file" type="file" accept="image/*" hidden>
 <button class="btn" id="pick">選擇或拍攝照片</button>
+<button class="btn alt" id="rnd0" style="margin-top:8px">抽今日一句</button>
 <div id="today"></div>
 
 <img id="out" alt="早安圖預覽">
@@ -55,15 +57,24 @@ select,textarea{width:100%;font:inherit;font-size:15px;color:var(--fg);backgroun
     <div class="row">
       <button class="btn alt" id="prev">上一則</button>
       <button class="btn alt" id="next">下一則</button>
+      <button class="btn alt" id="rnd">抽一句</button>
     </div>
     <select id="vol" aria-label="選擇集數"><option value="0">全部</option><option value="1">第一集</option><option value="2">第二集</option><option value="3">第三集</option><option value="4">第四集</option><option value="5">自訂與未分集</option></select>
     <select id="qsel" aria-label="選擇語錄" style="margin-top:8px"></select>
+    <label>問候語<select id="gr"><option value="auto">依時間自動</option><option value="早安">早安</option><option value="午安">午安</option><option value="晚安">晚安</option></select></label>
     <label>比例
       <select id="ratio"><option value="p">直式 4:5</option><option value="sq">正方形 1:1</option></select>
     </label>
     <label>文字顏色
       <select id="tone"><option value="auto">自動</option><option value="light">白字</option><option value="dark">深色字</option></select>
     </label>
+    <label><input type="checkbox" id="sigon" checked> 個性簽名 <input type="text" id="sig" value="演勁" placeholder="寫一句自己的話" maxlength="30" style="width:55%;font:inherit;font-size:15px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px"></label>
+    <label>印章與簽名位置<select id="pos"><option value="auto">自動找空白處</option><option value="br">右下</option><option value="bl">左下</option><option value="tr">右上</option><option value="tl">左上</option><option value="man">手動（用下面兩個滑桿）</option></select></label>
+    <label>印章與簽名 左右<input type="range" id="gx" min="0" max="100" value="100"></label>
+    <label>印章與簽名 上下<input type="range" id="gy" min="0" max="100" value="100"></label>
+    <label>印章大小<select id="ssz"><option value="56">小</option><option value="72" selected>中</option><option value="92">大</option></select></label>
+    <label>簽名字體<select id="sigfont"><option value="k">楷體手寫</option><option value="s">宋體</option></select></label>
+    <label><input type="checkbox" id="sealon" checked> 印章 <input type="text" id="seal" value="演勁" placeholder="自行輸入印文" maxlength="6" style="width:55%;font:inherit;font-size:15px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px"></label>
     <label><input type="checkbox" id="en" checked> 顯示英文（有官方英譯的才會顯示）</label>
     <label><input type="checkbox" id="auto" checked> 自動找空白處放文字</label>
     <label>文字高度（關閉自動時使用）<input type="range" id="ty" min="0" max="100" value="8"></label>
@@ -77,6 +88,7 @@ select,textarea{width:100%;font:inherit;font-size:15px;color:var(--fg);backgroun
     <button class="btn alt" id="savemine" style="margin-top:8px">儲存</button>
   </details>
 </div>
+<p class="hint">印章字型：<a href="https://xiaoxue.iis.sinica.edu.tw/chongxi/" style="color:inherit">崇羲篆體</a>，中央研究院，<a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" style="color:inherit">CC BY-ND 3.0 TW</a>。語錄出自聖嚴法師《108自在語》。</p>
 </main>
 
 <script>
@@ -326,6 +338,25 @@ function spaced(g,t,cx,y,sp){
   for(var i=0;i<t.length;i++){g.fillText(t[i],x,y);x+=g.measureText(t[i]).width+sp}
 }
 
+var sealLoaded=false,sealTried=false;
+function SEALFONT(n){return "700 "+n+"px "+(sealLoaded?"\"ZSeal\",":"")+"\"Noto Serif TC\",\"Songti TC\",serif"}
+function regionLum(g,x,y,w,h){
+  try{var d=g.getImageData(x,y,w,h).data,t=0,n=0;for(var i=0;i<d.length;i+=16){t+=.299*d[i]+.587*d[i+1]+.114*d[i+2];n++}return n?t/n:128}catch(e){return 128}
+}
+function mkmap(g,W,H){
+  var k=8,w=Math.round(W/k),h=Math.round(H/k),t=document.createElement("canvas");t.width=w;t.height=h;
+  var u=t.getContext("2d");u.drawImage(g.canvas,0,0,w,h);
+  var d=u.getImageData(0,0,w,h).data,L=new Float32Array(w*h),G=new Float32Array(w*h),i,x,y,p;
+  for(i=0;i<w*h;i++)L[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+  for(y=1;y<h-1;y++)for(x=1;x<w-1;x++){p=y*w+x;G[p]=Math.abs(L[p+1]-L[p-1])+Math.abs(L[p+w]-L[p-w])}
+  return {k:k,w:w,h:h,L:L,G:G};
+}
+function rectStat(M,x,y,rw,rh){
+  var k=M.k,xa=Math.max(0,Math.floor(x/k)),ya=Math.max(0,Math.floor(y/k)),xb=Math.min(M.w,Math.ceil((x+rw)/k)),yb=Math.min(M.h,Math.ceil((y+rh)/k)),sg=0,sl=0,sq=0,n=0,p,xx,yy;
+  for(yy=ya;yy<yb;yy++)for(xx=xa;xx<xb;xx++){p=yy*M.w+xx;sg+=M.G[p];sl+=M.L[p];sq+=M.L[p]*M.L[p];n++}
+  if(!n)return {g:0,l:128};
+  var mn=sl/n;return {g:sg/n+.35*Math.sqrt(Math.max(0,sq/n-mn*mn)),l:mn};
+}
 function scan(g,W,H,bh){
   var k=8,w=Math.round(W/k),h=Math.round(H/k),t=document.createElement("canvas");t.width=w;t.height=h;
   var u=t.getContext("2d");u.drawImage(g.canvas,0,0,w,h);
@@ -352,12 +383,20 @@ function pickNew(){
 }
 async function draw(){
   if(!img)return;
+  if(!sealLoaded&&!sealTried&&$("sealon").checked&&$("seal").value.trim()){
+    sealTried=true;$("msg").textContent="正在載入篆體字型（檔案較大，第一次會比較久）…";
+    try{var ff=new FontFace("ZSeal","url(chongxi_seal.otf)");
+      ff.load().then(function(){document.fonts.add(ff);sealLoaded=true;$("msg").textContent="篆體字型已載入。";draw()})
+      .catch(function(){$("msg").textContent="找不到 chongxi_seal.otf，印章先用預設字型。請確認字型檔和網頁放在同一個資料夾。"})}catch(x){}
+  }
   var q=all()[qi], W=1080, H=$("ratio").value==="sq"?1080:1350;
-  var key=q[0]+"早安聖嚴法師自在語108";
+  var key=q[0]+"早午晚安聖嚴法師自在語108"+$("sig").value+$("seal").value;
   if(!loaded[key]){try{await document.fonts.load(FONT(90),key);loaded[key]=1}catch(e){}}
+  if($("sigfont").value==="k"){try{await document.fonts.load("400 36px \"LXGW WenKai TC\"",$("sig").value)}catch(e){}}
   var c=document.createElement("canvas");c.width=W;c.height=H;var g=c.getContext("2d");
   var s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;
   g.drawImage(img,-(w-W)*$("fx").value/100,-(h-H)*$("fy").value/100,w,h);
+  var M=mkmap(g,W,H);
   var tv=$("tone").value,dark=tv==="dark";
   var lines=q[0].replace(/([，；。])/g,"$1\n").split("\n").filter(function(x){return x.trim()}).map(function(x){return x.trim()});
   var maxW=W*0.84, qs=92;
@@ -377,7 +416,8 @@ async function draw(){
   g.shadowColor=dark?"rgba(255,255,255,.6)":"rgba(0,0,0,.55)";g.shadowBlur=14;g.shadowOffsetY=3;
   g.fillStyle=dark?"#2b2018":"#fff";g.textBaseline="alphabetic";
   var y=y0+gs;
-  g.font=FONT(gs);spaced(g,"早安",W/2,y,gs*0.22);
+  var hr=new Date().getHours(),gv=$("gr").value,gt=gv==="auto"?(hr<11?"早安":hr<17?"午安":"晚安"):gv;
+  g.font=FONT(gs);spaced(g,gt,W/2,y,gs*0.22);
   y+=gs*0.15+qs*1.2;
   g.font=FONT(qs);
   lines.forEach(function(l){spaced(g,l,W/2,y,qs*0.06);y+=qh});
@@ -387,6 +427,44 @@ async function draw(){
     y+=6;
   }
   g.font=FONT(30,"700");spaced(g,"聖嚴法師 108自在語",W/2,y+14,6);
+  var sealT=$("seal").value.trim().slice(0,6),hasSeal=$("sealon").checked&&sealT,st=$("sig").value.trim(),hasSig=$("sigon").checked&&st;
+  g.shadowBlur=0;g.shadowOffsetY=0;
+  if(hasSeal||hasSig){
+    var cell=+$("ssz").value,pd=Math.round(cell*.2),ch=Array.from(sealT||""),n=ch.length,rows=n<=2?n:2,cols=n?Math.ceil(n/rows):0;
+    var sealW=hasSeal?cols*cell+pd*2:0,sealH=hasSeal?rows*cell+pd*2:0;
+    var sf=$("sigfont").value==="k",fam=sf?"\"LXGW WenKai TC\",\"Kaiti TC\",\"KaiTi\",\"DFKai-SB\",serif":"\"Noto Serif TC\",\"Songti TC\",serif",sz=38,sigW=0,sigH=0;
+    if(hasSig){g.textAlign="left";do{g.font=(sf?"400 ":"700 ")+sz+"px "+fam;sz-=2}while(g.measureText(st).width>W*.5&&sz>18);sigW=g.measureText(st).width;sigH=sz+2}
+    var gap=hasSeal&&hasSig?22:0,gw=sealW+gap+sigW,gh=Math.max(sealH,sigH*1.3),mg=64,pos=$("pos").value;
+    var rects={br:[W-mg-gw,H-mg-gh],bl:[mg,H-mg-gh],tr:[W-mg-gw,mg],tl:[mg,mg]},gx,gy;
+    if(pos==="man"){gx=mg+(W-2*mg-gw)*$("gx").value/100;gy=mg+(H-2*mg-gh)*$("gy").value/100}
+    else if(pos!=="auto"){gx=rects[pos][0];gy=rects[pos][1]}
+    else{
+      var bestS=1e9,bk="br";
+      ["br","bl","tr","tl"].forEach(function(k2,i2){
+        var r=rects[k2];
+        if(r[1]<H/2&&r[1]<y0+bh+90&&r[1]+gh>y0-70)return;
+        var sc2=rectStat(M,r[0],r[1],gw,gh).g+i2*1.5;
+        if(sc2<bestS){bestS=sc2;bk=k2}
+      });
+      gx=rects[bk][0];gy=rects[bk][1];
+    }
+    var sealLeft=gx+gw/2<=W/2,sealX=sealLeft?gx:gx+gw-sealW,sealY=gy+gh-sealH,sigX=sealLeft?gx+sealW+gap:gx;
+    if(hasSeal){
+      g.fillStyle="rgba(179,52,43,.94)";g.beginPath();
+      if(g.roundRect)g.roundRect(sealX,sealY,sealW,sealH,6);else g.rect(sealX,sealY,sealW,sealH);
+      g.fill();
+      g.fillStyle="#fbe9dc";g.textAlign="center";g.textBaseline="middle";g.font=SEALFONT(Math.round(cell*.83));
+      ch.forEach(function(c1,i1){var col=cols-1-Math.floor(i1/rows),row=i1%rows;g.fillText(c1,sealX+pd+col*cell+cell/2,sealY+pd+row*cell+cell/2)});
+      g.textBaseline="alphabetic";
+    }
+    if(hasSig){
+      var sk=tv==="auto"?rectStat(M,sigX,gy+gh-sigH*1.3,sigW,sigH*1.3).l>150:dark;
+      g.font=(sf?"400 ":"700 ")+(sz+2)+"px "+fam;g.textAlign="left";
+      g.fillStyle=sk?"#2b2018":"#fff";g.shadowColor=sk?"rgba(255,255,255,.6)":"rgba(0,0,0,.55)";g.shadowBlur=14;
+      g.fillText(st,sigX,gy+gh);
+    }
+    g.textAlign="left";g.shadowBlur=0;
+  }
   c.toBlob(function(b){
     blob=b;if(url)URL.revokeObjectURL(url);
     url=URL.createObjectURL(b);$("out").src=url;$("dl").href=url;
@@ -397,12 +475,12 @@ $("pick").onclick=$("again").onclick=function(){$("file").click()};
 $("file").onchange=function(e){
   var f=e.target.files&&e.target.files[0];if(!f)return;
   var im=new Image();
-  im.onload=function(){img=im;qi=pickNew();fillSel();$("out").style.display="block";$("ctl").style.display="block";$("today").style.display="none";$("pick").style.display="none";$("msg").textContent="可按「下載圖片」，或長按圖片儲存。";draw()};
+  im.onload=function(){img=im;qi=pickNew();fillSel();$("out").style.display="block";$("ctl").style.display="block";$("today").style.display="none";$("pick").style.display="none";$("rnd0").style.display="none";$("msg").textContent="可按「下載圖片」，或長按圖片儲存。";draw()};
   im.onerror=function(){$("msg").textContent="這張照片無法讀取，請換一張試試。"};
   im.src=URL.createObjectURL(f);
   e.target.value="";
 };
-["ratio","tone","en","auto","ty","fx","fy"].forEach(function(id){$(id).oninput=draw});
+["ratio","tone","en","auto","ty","fx","fy","gr","sigon","sigfont","seal","sealon","pos","gx","gy","ssz"].forEach(function(id){$(id).oninput=draw});
 $("vol").onchange=function(){vol=this.value;qi=dayIdx()%Math.max(all().length,1);fillSel();draw()};
 $("qsel").onchange=function(){qi=+this.value;fillSel();draw()};
 $("prev").onclick=function(){qi=(qi-1+all().length)%all().length;fillSel();draw()};
@@ -431,6 +509,12 @@ $("share").onclick=async function(){
   $("msg").textContent="沒有跳出分享選單。請改按「下載圖片」，或長按上方圖片選「儲存圖片」。若在預覽頁，請用瀏覽器直接開啟網站網址。";
 };
 $("open").onclick=function(){if(url){var w=window.open(url,"_blank");if(!w)$("msg").textContent="瀏覽器擋住了新分頁，請長按上方圖片儲存。"}};
+try{var sv=localStorage.getItem("zzy-sig");if(sv!==null)$("sig").value=sv}catch(e){}
+try{var sv2=localStorage.getItem("zzy-seal");if(sv2!==null)$("seal").value=sv2}catch(e){}
+$("seal").addEventListener("input",function(){try{localStorage.setItem("zzy-seal",this.value)}catch(e){}});
+$("sig").oninput=function(){try{localStorage.setItem("zzy-sig",this.value)}catch(e){}draw()};
+function rnd(){qi=pickNew();fillSel();draw()}
+$("rnd").onclick=$("rnd0").onclick=rnd;
 fillSel();
 </script>
 </body>
